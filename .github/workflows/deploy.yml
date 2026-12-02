@@ -20,6 +20,7 @@ env:
   PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
   BUCKET: ${{ vars.GCP_PROJECT_ID }}-tfstate
   IMAGE_REPO: asia-northeast1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/tech-digest/app
+  WEB_IMAGE_REPO: asia-northeast1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/tech-digest/web
 
 jobs:
   plan:
@@ -44,17 +45,19 @@ jobs:
           terraform_version: 1.13.4
           terraform_wrapper: false
 
-      - name: Build and push image
+      - name: Build and push images
         run: |
           gcloud auth configure-docker asia-northeast1-docker.pkg.dev --quiet
           docker build -t "$IMAGE_REPO:$TAG" backend
           docker push "$IMAGE_REPO:$TAG"
+          docker build -t "$WEB_IMAGE_REPO:$TAG" frontend
+          docker push "$WEB_IMAGE_REPO:$TAG"
 
       - name: Terraform plan
         working-directory: infra
         run: |
           terraform init -input=false -backend-config="bucket=$BUCKET"
-          terraform plan -input=false -out=tfplan -var="image=$IMAGE_REPO:$TAG"
+          terraform plan -input=false -out=tfplan -var="image=$IMAGE_REPO:$TAG" -var="web_image=$WEB_IMAGE_REPO:$TAG"
           gcloud storage cp tfplan "gs://$BUCKET/plans/pr-$PR.tfplan"
 
   apply:
