@@ -57,7 +57,7 @@ jobs:
         working-directory: infra
         run: |
           terraform init -input=false -backend-config="bucket=$BUCKET"
-          terraform plan -input=false -out=tfplan -var="image=$IMAGE_REPO:$TAG"
+          terraform plan -input=false -out=tfplan -var="image=$IMAGE_REPO:$TAG" -var="web_image=$WEB_IMAGE_REPO:$TAG"
           gcloud storage cp tfplan "gs://$BUCKET/plans/pr-$PR.tfplan"
 
   apply:
