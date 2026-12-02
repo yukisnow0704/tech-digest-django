@@ -13,3 +13,7 @@ output "wif_provider" {
 output "deployer_email" {
   value = google_service_account.deployer.email
 }
+
+output "web_uri" {
+  value = google_cloud_run_v2_service.web.uri
+}

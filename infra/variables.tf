@@ -22,3 +22,8 @@ variable "github_repository" {
   type        = string
   description = "owner/repo の形式"
 }
+
+variable "web_image" {
+  type        = string
+  description = "web(Next.js)の Cloud Run で動かすコンテナイメージ"
+}
