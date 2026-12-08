@@ -11,10 +11,6 @@ permissions:
   id-token: write
   pull-requests: read
 
-concurrency:
-  group: deploy
-  cancel-in-progress: false
-
 env:
   REGION: asia-northeast1
   PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
@@ -26,6 +22,9 @@ jobs:
   plan:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    concurrency:
+      group: plan-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     env:
       TAG: ${{ github.event.pull_request.head.sha }}
       PR: ${{ github.event.pull_request.number }}
@@ -57,12 +56,15 @@ jobs:
         working-directory: infra
         run: |
           terraform init -input=false -backend-config="bucket=$BUCKET"
-          terraform plan -input=false -out=tfplan -var="image=$IMAGE_REPO:$TAG" -var="web_image=$WEB_IMAGE_REPO:$TAG"
+          terraform plan -input=false -lock-timeout=5m -out=tfplan -var="image=$IMAGE_REPO:$TAG" -var="web_image=$WEB_IMAGE_REPO:$TAG"
           gcloud storage cp tfplan "gs://$BUCKET/plans/pr-$PR.tfplan"
 
   apply:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    concurrency:
+      group: apply
+      cancel-in-progress: false
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,7 +97,7 @@ jobs:
         run: |
           terraform init -input=false -backend-config="bucket=$BUCKET"
           gcloud storage cp "gs://$BUCKET/plans/pr-$PR.tfplan" tfplan
-          terraform apply -input=false tfplan
+          terraform apply -input=false -lock-timeout=5m tfplan
 
       - name: Migrate
         run: |
