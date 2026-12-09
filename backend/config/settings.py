@@ -88,6 +88,7 @@ GOOGLE_CLOUD_PROJECT = env("GOOGLE_CLOUD_PROJECT", default="")
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-2.5-flash")
 
 EMBEDDING_MODEL = env("EMBEDDING_MODEL", default="gemini-embedding-001")
+EMBEDDING_LOCATION = env("EMBEDDING_LOCATION", default="asia-northeast1")
 
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

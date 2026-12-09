@@ -11,20 +11,20 @@ permissions:
   id-token: write
   pull-requests: read
 
-concurrency:
-  group: deploy
-  cancel-in-progress: false
-
 env:
   REGION: asia-northeast1
   PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
   BUCKET: ${{ vars.GCP_PROJECT_ID }}-tfstate
   IMAGE_REPO: asia-northeast1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/tech-digest/app
+  WEB_IMAGE_REPO: asia-northeast1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/tech-digest/web
 
 jobs:
   plan:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    concurrency:
+      group: plan-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     env:
       TAG: ${{ github.event.pull_request.head.sha }}
       PR: ${{ github.event.pull_request.number }}
@@ -41,25 +41,30 @@ jobs:
 
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: 1.13.4
+          terraform_version: 1.16.3
           terraform_wrapper: false
 
-      - name: Build and push image
+      - name: Build and push images
         run: |
           gcloud auth configure-docker asia-northeast1-docker.pkg.dev --quiet
           docker build -t "$IMAGE_REPO:$TAG" backend
           docker push "$IMAGE_REPO:$TAG"
+          docker build -t "$WEB_IMAGE_REPO:$TAG" frontend
+          docker push "$WEB_IMAGE_REPO:$TAG"
 
       - name: Terraform plan
         working-directory: infra
         run: |
           terraform init -input=false -backend-config="bucket=$BUCKET"
-          terraform plan -input=false -out=tfplan -var="image=$IMAGE_REPO:$TAG"
+          terraform plan -input=false -lock-timeout=5m -out=tfplan -var="image=$IMAGE_REPO:$TAG" -var="web_image=$WEB_IMAGE_REPO:$TAG"
           gcloud storage cp tfplan "gs://$BUCKET/plans/pr-$PR.tfplan"
 
   apply:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    concurrency:
+      group: apply
+      cancel-in-progress: false
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,7 +78,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: 1.13.4
+          terraform_version: 1.16.3
           terraform_wrapper: false
 
       - name: Find merged PR
@@ -92,7 +97,7 @@ jobs:
         run: |
           terraform init -input=false -backend-config="bucket=$BUCKET"
           gcloud storage cp "gs://$BUCKET/plans/pr-$PR.tfplan" tfplan
-          terraform apply -input=false tfplan
+          terraform apply -input=false -lock-timeout=5m tfplan
 
       - name: Migrate
         run: |
