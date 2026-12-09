@@ -6,7 +6,9 @@ from digest.vertex import client
 
 
 def embed(text: str, *, query: bool = False) -> list[float]:
-    res = client().models.embed_content(
+    # google-genai 3 から gemini-embedding-001 は :embedContent で呼ばれる。
+    # global にはこのエンドポイントが無い(404)ので、embedding だけリージョンで呼ぶ
+    res = client(settings.EMBEDDING_LOCATION).models.embed_content(
         model=settings.EMBEDDING_MODEL,
         contents=text,
         config=types.EmbedContentConfig(
