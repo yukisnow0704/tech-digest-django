@@ -31,3 +31,11 @@ updates:
     groups:
       npm-minor-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # 実行環境(Docker / CI)の Node 24 に合わせる。Node を上げるときに手で上げる
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 は typescript-eslint が未対応(peer が <6.1.0)。対応したら外す
+      - dependency-name: "typescript"
+        versions: [">=7"]
+
