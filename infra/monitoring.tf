@@ -62,3 +62,8 @@ resource "google_monitoring_alert_policy" "job_failed" {
 
   notification_channels = [google_monitoring_notification_channel.email.id]
 }
+
+resource "google_monitoring_alert_policy" "job_failed" {
+  display_name = "tech-digest: Cloud Run ジョブが失敗した"
+  combiner     = "OR"
+  severity     = "ERROR"
