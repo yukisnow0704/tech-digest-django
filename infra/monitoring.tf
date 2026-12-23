@@ -1,3 +1,20 @@
+# 通知先のメールアドレスは公開リポジトリに書かず、Secret Manager から読む。
+# シークレット自体は Terraform の外で一度だけ作る(記事の 3 章)
+data "google_secret_manager_secret_version" "alert_email" {
+  secret = "alert-email"
+}
+
+resource "google_monitoring_notification_channel" "email" {
+  display_name = "tech-digest アラートメール"
+  type         = "email"
+
+  labels = {
+    email_address = data.google_secret_manager_secret_version.alert_email.secret_data
+  }
+
+  depends_on = [google_project_service.this]
+}
+
 resource "google_monitoring_alert_policy" "job_failed" {
   display_name = "tech-digest: Cloud Run ジョブが失敗した"
   combiner     = "OR"
