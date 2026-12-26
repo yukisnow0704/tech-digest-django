@@ -73,7 +73,7 @@ requires-dist = [
     { name = "gunicorn", specifier = ">=26.2.0" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "pgvector", specifier = ">=0.5.1" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
     { name = "whitenoise", specifier = ">=6.12.0" },
 ]
 
