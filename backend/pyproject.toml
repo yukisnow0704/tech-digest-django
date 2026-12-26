@@ -9,7 +9,7 @@ dependencies = [
     "django-filter>=26.2",
     "djangorestframework>=3.18.3",
     "feedparser>=6.0.14",
-    "google-genai>=3.7.0",
+    "google-genai>=3.12.0",
     "gunicorn>=26.2.0",
     "httpx>=0.29.0",
     "pgvector>=0.5.1",
@@ -21,7 +21,7 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
     "pytest-django>=4.14.0",
-    "ruff>=0.17.6",
+    "ruff>=0.17.8",
 ]
 
 [tool.pytest.ini_options]
